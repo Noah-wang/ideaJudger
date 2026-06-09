@@ -1,6 +1,4 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "IdeaJudgeReport",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -60,7 +58,7 @@
         "technical": { "$ref": "#/$defs/scored_dimension" },
         "distribution": { "$ref": "#/$defs/scored_dimension" },
         "monetization": { "$ref": "#/$defs/scored_dimension" },
-        "final_score": { "type": "number", "minimum": 0, "maximum": 100 },
+        "final_score": { "type": "number" },
         "rating": { "type": "string", "enum": ["A+", "A", "B", "C", "D"] }
       }
     },
@@ -91,7 +89,7 @@
         "required": ["name", "score", "reason", "starter_strategy"],
         "properties": {
           "name": { "type": "string" },
-          "score": { "type": "number", "minimum": 0, "maximum": 10 },
+          "score": { "type": "number" },
           "reason": { "type": "string" },
           "starter_strategy": { "type": "string" }
         }
@@ -149,13 +147,12 @@
     },
     "seven_day_validation_plan": {
       "type": "array",
-      "minItems": 5,
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": ["day", "task", "success_metric"],
         "properties": {
-          "day": { "type": "integer", "minimum": 1, "maximum": 7 },
+          "day": { "type": "integer" },
           "task": { "type": "string" },
           "success_metric": { "type": "string" }
         }
@@ -182,8 +179,8 @@
       "additionalProperties": false,
       "required": ["score", "weighted_score", "reason", "signals", "risks"],
       "properties": {
-        "score": { "type": "number", "minimum": 0, "maximum": 10 },
-        "weighted_score": { "type": "number", "minimum": 0, "maximum": 30 },
+        "score": { "type": "number" },
+        "weighted_score": { "type": "number" },
         "reason": { "type": "string" },
         "signals": {
           "type": "array",
@@ -197,4 +194,3 @@
     }
   }
 }
-

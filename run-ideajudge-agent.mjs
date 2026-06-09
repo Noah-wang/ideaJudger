@@ -5,66 +5,56 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const args = parseArgs(process.argv.slice(2));
 
-if (args.help) {
-  printHelp();
-  process.exit(0);
-}
-
-const inputPath = args.input ? resolve(process.cwd(), args.input) : resolve(__dirname, "sample-input.json");
-const outPath = args.out ? resolve(process.cwd(), args.out) : null;
-const model = args.model || process.env.IDEA_JUDGE_MODEL || "gpt-5-mini";
-
-const ideaInput = JSON.parse(await readFile(inputPath, "utf8"));
-
-if (args.mock) {
-  await outputReport(buildMockReport(ideaInput), outPath);
-  process.exit(0);
-}
-
-if (!process.env.OPENAI_API_KEY) {
-  console.error("Missing OPENAI_API_KEY. Use --mock for a local dry run.");
+main().catch((error) => {
+  console.error(`Error: ${error.message}`);
   process.exit(1);
-}
-
-const [instructions, schema] = await Promise.all([
-  readFile(resolve(__dirname, "agent-prompt.md"), "utf8"),
-  readFile(resolve(__dirname, "schema.json"), "utf8").then(JSON.parse)
-]);
-
-const response = await fetch("https://api.openai.com/v1/responses", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-    "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`
-  },
-  body: JSON.stringify({
-    model,
-    instructions,
-    input: buildUserPrompt(ideaInput),
-    max_output_tokens: 8000,
-    text: {
-      format: {
-        type: "json_schema",
-        name: "idea_judge_validation_report",
-        strict: true,
-        schema
-      }
-    }
-  })
 });
 
-const data = await response.json();
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
 
-if (!response.ok) {
-  console.error(JSON.stringify(data, null, 2));
-  process.exit(1);
+  if (args.help) {
+    printHelp();
+    return;
+  }
+
+  const inputPath = args.input ? resolve(process.cwd(), args.input) : resolve(__dirname, "sample-input.json");
+  const outPath = args.out ? resolve(process.cwd(), args.out) : null;
+  const model = args.model || process.env.IDEA_JUDGE_MODEL || "gpt-5-mini";
+  const ideaInput = await readJson(inputPath, "input file");
+
+  if (args.mock) {
+    await outputReport(buildMockReport(ideaInput), outPath);
+    return;
+  }
+
+  if (!process.env.OPENAI_API_KEY) {
+    throw new Error("Missing OPENAI_API_KEY. Use --mock for a local dry run.");
+  }
+
+  const [instructions, schema] = await Promise.all([
+    readFile(resolve(__dirname, "agent-prompt.md"), "utf8"),
+    readJson(resolve(__dirname, "schema.json"), "schema file")
+  ]);
+
+  const data = await createResponse({
+    apiKey: process.env.OPENAI_API_KEY,
+    model,
+    instructions,
+    schema,
+    ideaInput
+  });
+
+  const rawText = extractOutputText(data);
+  let report;
+  try {
+    report = JSON.parse(rawText);
+  } catch {
+    throw new Error("Model returned text that was not valid JSON.");
+  }
+  await outputReport(report, outPath);
 }
-
-const rawText = extractOutputText(data);
-const report = JSON.parse(rawText);
-await outputReport(report, outPath);
 
 function parseArgs(argv) {
   const parsed = {};
@@ -72,12 +62,74 @@ function parseArgs(argv) {
     const arg = argv[i];
     if (arg === "--help" || arg === "-h") parsed.help = true;
     else if (arg === "--mock") parsed.mock = true;
-    else if (arg === "--input") parsed.input = argv[++i];
-    else if (arg === "--out") parsed.out = argv[++i];
-    else if (arg === "--model") parsed.model = argv[++i];
+    else if (arg === "--input") parsed.input = readOptionValue(argv, ++i, "--input");
+    else if (arg === "--out") parsed.out = readOptionValue(argv, ++i, "--out");
+    else if (arg === "--model") parsed.model = readOptionValue(argv, ++i, "--model");
     else throw new Error(`Unknown argument: ${arg}`);
   }
   return parsed;
+}
+
+function readOptionValue(argv, index, optionName) {
+  const value = argv[index];
+  if (!value || value.startsWith("--")) {
+    throw new Error(`${optionName} requires a value.`);
+  }
+  return value;
+}
+
+async function readJson(path, label) {
+  let raw;
+  try {
+    raw = await readFile(path, "utf8");
+  } catch (error) {
+    throw new Error(`Could not read ${label} at ${path}: ${error.message}`);
+  }
+
+  try {
+    return JSON.parse(raw);
+  } catch (error) {
+    throw new Error(`Invalid JSON in ${label} at ${path}: ${error.message}`);
+  }
+}
+
+async function createResponse({ apiKey, model, instructions, schema, ideaInput }) {
+  const response = await fetch("https://api.openai.com/v1/responses", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${apiKey}`
+    },
+    body: JSON.stringify({
+      model,
+      instructions,
+      input: buildUserPrompt(ideaInput),
+      max_output_tokens: 8000,
+      text: {
+        format: {
+          type: "json_schema",
+          name: "idea_judge_validation_report",
+          strict: true,
+          schema
+        }
+      }
+    })
+  });
+
+  const bodyText = await response.text();
+  let data;
+  try {
+    data = JSON.parse(bodyText);
+  } catch {
+    throw new Error(`OpenAI API returned non-JSON response: ${bodyText.slice(0, 500)}`);
+  }
+
+  if (!response.ok) {
+    const message = data.error?.message || JSON.stringify(data);
+    throw new Error(`OpenAI API error: ${message}`);
+  }
+
+  return data;
 }
 
 function buildUserPrompt(input) {
@@ -228,4 +280,3 @@ Options:
   --help          Show this help
 `);
 }
-

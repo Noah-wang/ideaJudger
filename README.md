@@ -76,6 +76,12 @@ Clone the repository, then run the mock mode first. Mock mode does not call the 
 npm run mock
 ```
 
+Run the local test suite:
+
+```bash
+npm test
+```
+
 Or run the script directly:
 
 ```bash
@@ -191,6 +197,8 @@ The V2 direction is to add real search signals from:
 ├── schema.json
 ├── sample-input.json
 ├── run-ideajudge-agent.mjs
+├── test
+│   └── run-tests.mjs
 └── assets
     ├── ideajudge-logo.svg
     └── ideajudge-hero.svg

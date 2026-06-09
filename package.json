@@ -10,7 +10,8 @@
   "scripts": {
     "mock": "node run-ideajudge-agent.mjs --mock --input sample-input.json --out report.mock.json",
     "judge": "node run-ideajudge-agent.mjs --input sample-input.json --out report.json",
-    "check": "node -e \"for (const f of ['schema.json','sample-input.json']) JSON.parse(require('fs').readFileSync(f,'utf8')); console.log('json ok')\""
+    "test": "node test/run-tests.mjs",
+    "check": "npm test"
   },
   "keywords": [
     "startup",
