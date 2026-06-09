@@ -57,6 +57,8 @@ test("CLI help and missing API key paths are clear", async () => {
   const help = spawnSync(process.execPath, ["run-ideajudge-agent.mjs", "--help"], { encoding: "utf8" });
   assert(help.status === 0, "help should exit successfully");
   assert(help.stdout.includes("--mock"), "help should document --mock");
+  assert(help.stdout.includes("--api-mode"), "help should document --api-mode");
+  assert(help.stdout.includes("chat-json"), "help should document chat-json compatibility mode");
 
   const noKey = spawnSync(
     process.execPath,

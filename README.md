@@ -104,6 +104,26 @@ export OPENAI_API_KEY="your_api_key"
 npm run judge
 ```
 
+如果你使用的是兼容 OpenAI API 的第三方网关，可以指定 base URL：
+
+```bash
+export OPENAI_API_KEY="your_api_key"
+export OPENAI_BASE_URL="https://your-provider.example/v1"
+npm run judge
+```
+
+如果网关只兼容 Chat Completions，可以切换 API mode：
+
+```bash
+IDEA_JUDGE_API_MODE=chat npm run judge
+```
+
+如果网关不支持 `json_schema`，可以使用更宽松的兼容模式：
+
+```bash
+IDEA_JUDGE_API_MODE=chat-json npm run judge
+```
+
 指定模型：
 
 ```bash

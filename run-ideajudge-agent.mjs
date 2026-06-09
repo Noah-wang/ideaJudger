@@ -22,6 +22,8 @@ async function main() {
   const inputPath = args.input ? resolve(process.cwd(), args.input) : resolve(__dirname, "sample-input.json");
   const outPath = args.out ? resolve(process.cwd(), args.out) : null;
   const model = args.model || process.env.IDEA_JUDGE_MODEL || "gpt-5-mini";
+  const baseUrl = normalizeBaseUrl(process.env.OPENAI_BASE_URL || "https://api.openai.com/v1");
+  const apiMode = args.apiMode || process.env.IDEA_JUDGE_API_MODE || "responses";
   const ideaInput = await readJson(inputPath, "input file");
 
   if (args.mock) {
@@ -40,6 +42,8 @@ async function main() {
 
   const data = await createResponse({
     apiKey: process.env.OPENAI_API_KEY,
+    apiMode,
+    baseUrl,
     model,
     instructions,
     schema,
@@ -47,12 +51,7 @@ async function main() {
   });
 
   const rawText = extractOutputText(data);
-  let report;
-  try {
-    report = JSON.parse(rawText);
-  } catch {
-    throw new Error("Model returned text that was not valid JSON.");
-  }
+  const report = parseJsonReport(rawText);
   await outputReport(report, outPath);
 }
 
@@ -65,7 +64,11 @@ function parseArgs(argv) {
     else if (arg === "--input") parsed.input = readOptionValue(argv, ++i, "--input");
     else if (arg === "--out") parsed.out = readOptionValue(argv, ++i, "--out");
     else if (arg === "--model") parsed.model = readOptionValue(argv, ++i, "--model");
+    else if (arg === "--api-mode") parsed.apiMode = readOptionValue(argv, ++i, "--api-mode");
     else throw new Error(`Unknown argument: ${arg}`);
+  }
+  if (parsed.apiMode && !["responses", "chat", "chat-json"].includes(parsed.apiMode)) {
+    throw new Error("--api-mode must be responses, chat, or chat-json.");
   }
   return parsed;
 }
@@ -93,8 +96,24 @@ async function readJson(path, label) {
   }
 }
 
-async function createResponse({ apiKey, model, instructions, schema, ideaInput }) {
-  const response = await fetch("https://api.openai.com/v1/responses", {
+function normalizeBaseUrl(url) {
+  return url.replace(/\/+$/, "");
+}
+
+async function createResponse({ apiKey, apiMode, baseUrl, model, instructions, schema, ideaInput }) {
+  if (apiMode === "chat") {
+    return createChatCompletion({ apiKey, baseUrl, model, instructions, schema, ideaInput, useJsonSchema: true });
+  }
+
+  if (apiMode === "chat-json") {
+    return createChatCompletion({ apiKey, baseUrl, model, instructions, schema, ideaInput, useJsonSchema: false });
+  }
+
+  return createResponsesApiResponse({ apiKey, baseUrl, model, instructions, schema, ideaInput });
+}
+
+async function createResponsesApiResponse({ apiKey, baseUrl, model, instructions, schema, ideaInput }) {
+  const response = await fetch(`${baseUrl}/responses`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -132,6 +151,60 @@ async function createResponse({ apiKey, model, instructions, schema, ideaInput }
   return data;
 }
 
+async function createChatCompletion({ apiKey, baseUrl, model, instructions, schema, ideaInput, useJsonSchema }) {
+  const userContent = useJsonSchema
+    ? buildUserPrompt(ideaInput)
+    : buildSchemaAwareUserPrompt(ideaInput, schema);
+
+  const body = {
+    model,
+    messages: [
+      { role: "system", content: instructions },
+      { role: "user", content: userContent }
+    ]
+  };
+
+  if (useJsonSchema) {
+    body.response_format = {
+      type: "json_schema",
+      json_schema: {
+        name: "idea_judge_validation_report",
+        strict: true,
+        schema
+      }
+    };
+  }
+
+  const response = await fetch(`${baseUrl}/chat/completions`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${apiKey}`
+    },
+    body: JSON.stringify(body)
+  });
+
+  const bodyText = await response.text();
+  let data;
+  try {
+    data = JSON.parse(bodyText);
+  } catch {
+    throw new Error(`Chat completions API returned non-JSON response: ${bodyText.slice(0, 500)}`);
+  }
+
+  if (!response.ok) {
+    const message = data.error?.message || JSON.stringify(data);
+    throw new Error(`Chat completions API error: ${message}`);
+  }
+
+  const content = data.choices?.[0]?.message?.content;
+  if (!content) {
+    throw new Error("Chat completions API returned no message content.");
+  }
+
+  return { output_text: content };
+}
+
 function buildUserPrompt(input) {
   return [
     "请验证下面这个创业想法，并严格输出 schema 要求的 JSON。",
@@ -143,6 +216,22 @@ function buildUserPrompt(input) {
     `为什么想做：${input.motivation || ""}`,
     `约束条件：${input.constraints || "无"}`,
     `已知竞品：${Array.isArray(input.known_competitors) ? input.known_competitors.join(", ") : "无"}`
+  ].join("\n");
+}
+
+function buildSchemaAwareUserPrompt(input, schema) {
+  return [
+    buildUserPrompt(input),
+    "",
+    "兼容模式额外要求：",
+    "- 下面是必须遵守的完整 JSON Schema。",
+    "- 必须使用 schema 中的字段名。",
+    "- 不要新增 schema 之外的顶层字段。",
+    "- 不要把 market_agent、competitor_agent、scoring_agent 等自创字段作为顶层字段。",
+    "- 只输出一个可以被 JSON.parse 解析的 JSON object。",
+    "",
+    "JSON Schema:",
+    JSON.stringify(schema, null, 2)
   ].join("\n");
 }
 
@@ -162,6 +251,29 @@ function extractOutputText(data) {
   }
 
   return parts.join("");
+}
+
+function parseJsonReport(rawText) {
+  const candidates = [
+    rawText.trim(),
+    rawText.trim().replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/```$/i, "").trim()
+  ];
+
+  const firstBrace = rawText.indexOf("{");
+  const lastBrace = rawText.lastIndexOf("}");
+  if (firstBrace !== -1 && lastBrace > firstBrace) {
+    candidates.push(rawText.slice(firstBrace, lastBrace + 1));
+  }
+
+  for (const candidate of candidates) {
+    try {
+      return JSON.parse(candidate);
+    } catch {
+      // Try the next candidate.
+    }
+  }
+
+  throw new Error("Model returned text that was not valid JSON.");
 }
 
 async function outputReport(report, path) {
@@ -276,6 +388,7 @@ Options:
   --input <path>  JSON input file. Defaults to sample-input.json
   --out <path>    Write report to file. Defaults to stdout
   --model <name>  OpenAI model. Defaults to IDEA_JUDGE_MODEL or gpt-5-mini
+  --api-mode <m>  API mode: responses, chat, or chat-json. Defaults to IDEA_JUDGE_API_MODE or responses
   --mock          Return a local mock report without calling the API
   --help          Show this help
 `);

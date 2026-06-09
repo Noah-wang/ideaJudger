@@ -91,6 +91,26 @@ export OPENAI_API_KEY="your_api_key"
 npm run judge
 ```
 
+For OpenAI-compatible gateways, set a custom base URL:
+
+```bash
+export OPENAI_API_KEY="your_api_key"
+export OPENAI_BASE_URL="https://your-provider.example/v1"
+npm run judge
+```
+
+If your gateway only supports Chat Completions, switch API mode:
+
+```bash
+IDEA_JUDGE_API_MODE=chat npm run judge
+```
+
+If your gateway does not support `json_schema`, use the looser compatibility mode:
+
+```bash
+IDEA_JUDGE_API_MODE=chat-json npm run judge
+```
+
 ## Input
 
 Edit `sample-input.json`:
