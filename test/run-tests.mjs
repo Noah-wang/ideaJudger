@@ -72,12 +72,19 @@ test("CLI help and missing API key paths are clear", async () => {
 
 test("README asset references and advertised commands stay valid", async () => {
   const readme = await readFile("README.md", "utf8");
-  assert(readme.includes("These are product capability metrics, not fake traction numbers."), "README must not imply fake traction");
+  const englishReadme = await readFile("README.en.md", "utf8");
+  assert(readme.includes("这些是产品能力数据，不是假装已有用户或收入的宣传数字。"), "Chinese README must not imply fake traction");
+  assert(englishReadme.includes("These are product capability metrics, not fake traction numbers."), "English README must not imply fake traction");
   assert(readme.includes("npm run mock"), "README should document mock command");
   assert(readme.includes("npm run judge"), "README should document judge command");
+  assert(readme.includes("[English](README.en.md)"), "Chinese README should link to English version");
+  assert(englishReadme.includes("[中文](README.md)"), "English README should link to Chinese version");
 
-  const imageRefs = [...readme.matchAll(/!\[[^\]]*\]\((assets\/[^)]+)\)/g)].map((match) => match[1]);
-  assert(imageRefs.length >= 2, "README should include logo and hero images");
+  const imageRefs = [
+    ...readme.matchAll(/!\[[^\]]*\]\((assets\/[^)]+)\)/g),
+    ...englishReadme.matchAll(/!\[[^\]]*\]\((assets\/[^)]+)\)/g)
+  ].map((match) => match[1]);
+  assert(imageRefs.length >= 4, "README files should include logo and hero images");
   for (const ref of imageRefs) {
     await access(ref);
   }

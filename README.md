@@ -2,62 +2,71 @@
 
 ![IdeaJudge logo](assets/ideajudge-logo.svg)
 
-**Validate your startup idea before writing code.**
+**写代码之前，先验证你的创业想法。**
 
-IdeaJudge Agent is a Chinese-first AI startup idea validation workflow. It turns a raw idea into a structured report covering market demand, competitors, technical difficulty, cost, distribution, monetization, scoring, and a YC-style investment memo.
+IdeaJudge Agent 是一个中文优先的 AI 创业想法验证 Agent。它可以把一个粗糙的创业想法转换成结构化报告，覆盖市场需求、竞品、技术难度、成本、获客、商业模式、综合评分和 YC 风格投资备忘录。
+
+[English](README.en.md)
 
 ![IdeaJudge hero](assets/ideajudge-hero.svg)
 
 [![Node 18+](https://img.shields.io/badge/node-18%2B-2f8f68)](https://nodejs.org/)
 [![OpenAI Responses API](https://img.shields.io/badge/OpenAI-Responses%20API-111827)](https://platform.openai.com/docs/api-reference/responses/create)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Status](https://img.shields.io/badge/status-V1%20Agent-orange)](#roadmap)
+[![Status](https://img.shields.io/badge/status-V1%20Agent-orange)](#路线图)
 
-## Why IdeaJudge
+## 为什么做
 
-Most founders do not fail because they cannot build. They fail because they build too early.
+很多创业项目失败，不是因为做不出来，而是因为太早开始做。
 
-IdeaJudge helps builders answer one sharper question:
+IdeaJudge 想帮创业者先回答一个更重要的问题：
 
-> Is this idea worth 1, 3, or 6 months of work?
+> 这个想法到底值不值得投入 1 个月、3 个月，甚至 6 个月？
 
-It is not a forum.  
-It is not a generic chatbot.  
-It is an AI idea validation platform core.
+它不是论坛。  
+它不是普通聊天机器人。  
+它是一个 AI Idea Validation Platform 的核心 Agent。
 
-## Launch Metrics
+核心理念：
 
-These are product capability metrics, not fake traction numbers.
+```text
+Validate First.
+Build Second.
+```
 
-| Metric | Value |
+## 宣传数据
+
+这些是产品能力数据，不是假装已有用户或收入的宣传数字。
+
+| 指标 | 数值 |
 | --- | ---: |
-| Validation workflow steps | 9 |
-| Scoring dimensions | 5 |
-| Final verdict options | 3 |
-| Cost tiers estimated | 100 / 1,000 / 10,000 users |
-| Default output format | Structured JSON |
-| First validation plan | 7 days |
-| Target run time | About 5 minutes |
+| 验证流程步骤 | 9 |
+| 评分维度 | 5 |
+| 最终决策类型 | 3 |
+| 成本估算规模 | 100 / 1,000 / 10,000 用户 |
+| 默认输出格式 | 结构化 JSON |
+| 首轮验证计划 | 7 天 |
+| 目标分析耗时 | 约 5 分钟 |
 
-## What It Analyzes
+## 它会分析什么
 
-- Market demand
-- Direct and indirect competitors
-- Differentiation opportunities
-- Technical feasibility
-- MVP development timeline
-- Cost at different user scales
-- Distribution channels
-- Monetization model
-- Final score and rating
-- YC-style investment memo
-- 7-day validation plan
+- 市场需求
+- 直接竞品和间接竞品
+- 差异化机会
+- 技术可行性
+- MVP 开发周期
+- 不同用户规模下的成本
+- 获客渠道
+- 商业模式
+- 最终评分和评级
+- YC 风格投资备忘录
+- 7 天验证计划
 
-## Agent Workflow
+## Agent 工作流
 
 ```mermaid
 flowchart LR
-  A["Startup Idea"] --> B["Idea Parser"]
+  A["创业想法"] --> B["Idea Parser"]
   B --> C["Market Agent"]
   C --> D["Competitor Agent"]
   D --> E["Technical Agent"]
@@ -68,34 +77,34 @@ flowchart LR
   I --> J["Investment Memo"]
 ```
 
-## Quick Start
+## 快速开始
 
-Clone the repository, then run the mock mode first. Mock mode does not call the OpenAI API.
+先跑 mock 模式。mock 不会调用 OpenAI API。
 
 ```bash
 npm run mock
 ```
 
-Run the local test suite:
+运行本地测试：
 
 ```bash
 npm test
 ```
 
-Or run the script directly:
+也可以直接运行脚本：
 
 ```bash
 node run-ideajudge-agent.mjs --mock --input sample-input.json --out report.mock.json
 ```
 
-To call the OpenAI Responses API:
+调用 OpenAI Responses API：
 
 ```bash
 export OPENAI_API_KEY="your_api_key"
 npm run judge
 ```
 
-Choose a model:
+指定模型：
 
 ```bash
 node run-ideajudge-agent.mjs \
@@ -104,9 +113,9 @@ node run-ideajudge-agent.mjs \
   --out report.json
 ```
 
-## Input
+## 输入格式
 
-Edit `sample-input.json`:
+编辑 `sample-input.json`：
 
 ```json
 {
@@ -118,11 +127,11 @@ Edit `sample-input.json`:
 }
 ```
 
-## Output
+## 输出格式
 
-The Agent returns JSON matching `schema.json`.
+Agent 会输出符合 `schema.json` 的结构化 JSON。
 
-Top-level fields:
+顶层字段包括：
 
 - `idea_parser`
 - `scorecard`
@@ -134,7 +143,7 @@ Top-level fields:
 - `final_decision`
 - `assumptions`
 
-## Example Verdict
+## 示例结论
 
 ```json
 {
@@ -145,32 +154,32 @@ Top-level fields:
 }
 ```
 
-## Positioning
+## 产品定位
 
-IdeaJudge is designed for:
+IdeaJudge 面向：
 
 - 独立开发者
 - AI 创业者
 - 学生创业者
 - Side Project Builder
-- Incubator and hackathon teams
+- 孵化器和黑客松团队
 
-The long-term differentiation is not only AI scoring. Scoring is easy to copy.
+真正的差异化不应该只放在 AI 评分上。评分模型容易被复制。
 
-The stronger moat is:
+更长期的壁垒应该是：
 
 ```text
-AI scoring
-+ community voting
-+ project follow-up tracking
-+ success case database
+AI 评分
++ 社区投票
++ 项目后续跟踪
++ 成功案例数据库
 ```
 
-## Current Limitation
+## 当前限制
 
-V1 does not browse the web. Market, competitor, and cost estimates are AI-generated assumptions. Treat them as a validation starting point, not as verified market research.
+V1 暂时不联网搜索。市场、竞品和成本估算都属于 AI 初步假设，应该被当成验证起点，而不是已验证的市场研究报告。
 
-The V2 direction is to add real search signals from:
+V2 计划加入真实搜索信号：
 
 - [Tavily](https://www.tavily.com/)
 - [Reddit](https://www.reddit.com/)
@@ -178,19 +187,20 @@ The V2 direction is to add real search signals from:
 - [Product Hunt](https://www.producthunt.com/)
 - [OpenAI web search](https://platform.openai.com/docs/guides/tools-web-search)
 
-## Roadmap
+## 路线图
 
-- V1: Single-agent structured validation workflow
-- V2: Web search and source citations
-- V3: AI VC Panel with YC Partner, CTO, PM, and Growth Lead debate
-- V4: Public idea pages, community voting, and project follow-up tracking
-- V5: Success case database and benchmark scoring model
+- V1：单体 Agent 结构化验证流程
+- V2：联网搜索和来源引用
+- V3：AI VC Panel，多角色辩论
+- V4：公开想法页、社区投票、项目后续跟踪
+- V5：成功案例数据库和基准评分模型
 
-## Project Files
+## 项目结构
 
 ```text
 .
 ├── README.md
+├── README.en.md
 ├── LICENSE
 ├── package.json
 ├── agent-prompt.md
