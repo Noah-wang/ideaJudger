@@ -1,0 +1,23 @@
+{
+  "name": "ideajudge-agent",
+  "version": "0.1.0",
+  "description": "Chinese-first AI startup idea validation agent.",
+  "type": "module",
+  "private": false,
+  "bin": {
+    "ideajudge-agent": "./run-ideajudge-agent.mjs"
+  },
+  "scripts": {
+    "mock": "node run-ideajudge-agent.mjs --mock --input sample-input.json --out report.mock.json",
+    "judge": "node run-ideajudge-agent.mjs --input sample-input.json --out report.json",
+    "check": "node -e \"for (const f of ['schema.json','sample-input.json']) JSON.parse(require('fs').readFileSync(f,'utf8')); console.log('json ok')\""
+  },
+  "keywords": [
+    "startup",
+    "idea-validation",
+    "ai-agent",
+    "openai",
+    "chinese"
+  ],
+  "license": "MIT"
+}

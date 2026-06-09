@@ -1,0 +1,15 @@
+{
+  "project_name": "IdeaJudge",
+  "one_liner": "中文 AI 创业想法验证平台，帮助创业者在写代码前判断想法是否值得投入。",
+  "target_users": "独立开发者、AI 创业者、学生创业者、Side Project Builder",
+  "pricing_model": "Freemium + Pro 订阅，高级报告和项目跟踪收费",
+  "motivation": "很多人花几个月做产品后才发现没人需要，希望先用 AI 和社区数据做验证。",
+  "constraints": "V1 不联网，不做社区，不做真实多 Agent，只输出结构化分析报告。",
+  "known_competitors": [
+    "IdeaProof",
+    "ValidatorAI",
+    "PitchDesk AI Idea Validator",
+    "GitHub idea-validation-agents"
+  ]
+}
+

@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "IdeaJudgeReport",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "idea_parser",
+    "scorecard",
+    "cost_estimation",
+    "distribution_channels",
+    "monetization",
+    "investment_memo",
+    "seven_day_validation_plan",
+    "final_decision",
+    "assumptions"
+  ],
+  "properties": {
+    "version": {
+      "type": "string"
+    },
+    "idea_parser": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "project_name",
+        "category",
+        "target_users",
+        "core_problem",
+        "solution",
+        "monetization"
+      ],
+      "properties": {
+        "project_name": { "type": "string" },
+        "category": { "type": "string" },
+        "target_users": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "core_problem": { "type": "string" },
+        "solution": { "type": "string" },
+        "monetization": { "type": "string" }
+      }
+    },
+    "scorecard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "market_demand",
+        "competition",
+        "technical",
+        "distribution",
+        "monetization",
+        "final_score",
+        "rating"
+      ],
+      "properties": {
+        "market_demand": { "$ref": "#/$defs/scored_dimension" },
+        "competition": { "$ref": "#/$defs/scored_dimension" },
+        "technical": { "$ref": "#/$defs/scored_dimension" },
+        "distribution": { "$ref": "#/$defs/scored_dimension" },
+        "monetization": { "$ref": "#/$defs/scored_dimension" },
+        "final_score": { "type": "number", "minimum": 0, "maximum": 100 },
+        "rating": { "type": "string", "enum": ["A+", "A", "B", "C", "D"] }
+      }
+    },
+    "cost_estimation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "monthly_cost_100_users",
+        "monthly_cost_1000_users",
+        "monthly_cost_10000_users",
+        "main_cost_drivers"
+      ],
+      "properties": {
+        "monthly_cost_100_users": { "type": "string" },
+        "monthly_cost_1000_users": { "type": "string" },
+        "monthly_cost_10000_users": { "type": "string" },
+        "main_cost_drivers": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "distribution_channels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "score", "reason", "starter_strategy"],
+        "properties": {
+          "name": { "type": "string" },
+          "score": { "type": "number", "minimum": 0, "maximum": 10 },
+          "reason": { "type": "string" },
+          "starter_strategy": { "type": "string" }
+        }
+      }
+    },
+    "monetization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recommended_model",
+        "pricing_hypothesis",
+        "alternatives",
+        "risks"
+      ],
+      "properties": {
+        "recommended_model": { "type": "string" },
+        "pricing_hypothesis": { "type": "string" },
+        "alternatives": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "risks": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "investment_memo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "summary",
+        "market_opportunity",
+        "competitive_landscape",
+        "technical_plan",
+        "key_risks",
+        "mvp_roadmap",
+        "conclusion"
+      ],
+      "properties": {
+        "summary": { "type": "string" },
+        "market_opportunity": { "type": "string" },
+        "competitive_landscape": { "type": "string" },
+        "technical_plan": { "type": "string" },
+        "key_risks": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "mvp_roadmap": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "conclusion": { "type": "string" }
+      }
+    },
+    "seven_day_validation_plan": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["day", "task", "success_metric"],
+        "properties": {
+          "day": { "type": "integer", "minimum": 1, "maximum": 7 },
+          "task": { "type": "string" },
+          "success_metric": { "type": "string" }
+        }
+      }
+    },
+    "final_decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verdict", "reason", "killer_question"],
+      "properties": {
+        "verdict": { "type": "string", "enum": ["Build", "Validate More", "Do Not Build"] },
+        "reason": { "type": "string" },
+        "killer_question": { "type": "string" }
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "scored_dimension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["score", "weighted_score", "reason", "signals", "risks"],
+      "properties": {
+        "score": { "type": "number", "minimum": 0, "maximum": 10 },
+        "weighted_score": { "type": "number", "minimum": 0, "maximum": 30 },
+        "reason": { "type": "string" },
+        "signals": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "risks": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}
+
